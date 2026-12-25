@@ -9,6 +9,8 @@
     token: "jarvis_backend_token_v1"
   };
 
+  const DEFAULT_BACKEND_URL = "https://jarvis-ai-backend-251290716721.europe-west2.run.app";
+
   const DEFAULT_SETTINGS = {
     languageTag: "en-US",
     voiceName: "",
@@ -17,7 +19,7 @@
     autoSpeak: true,
     saveHistory: true,
     onlineModeEnabled: true,
-    backendBaseUrl: "",
+    backendBaseUrl: DEFAULT_BACKEND_URL,
     wakeLockEnabled: true
   };
 
@@ -90,8 +92,13 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
   }
 
+  const savedSettings = loadJson(STORAGE_KEYS.settings, {});
   const state = {
-    settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, {}) },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...savedSettings,
+      backendBaseUrl: savedSettings.backendBaseUrl || DEFAULT_BACKEND_URL
+    },
     backendToken: (() => { try { return localStorage.getItem(STORAGE_KEYS.token) || ""; } catch { return ""; } })(),
     history: loadJson(STORAGE_KEYS.history, []),
     notes: loadJson(STORAGE_KEYS.notes, []),
@@ -1161,7 +1168,11 @@
       } else {
         const d = await resp.json().catch(() => ({}));
         state.backendHealth = "REACHABLE";
-        state.backendDetail = d.aiConfigured ? "AI backend ready" : "Connected (server API key missing)";
+        state.backendDetail = d.aiConfigured
+          ? `AI backend ready (${d.provider || "LLM"})`
+          : d.freeKnowledgeEnabled
+            ? "Connected (live knowledge & search active)"
+            : "Connected (server AI key not set)";
       }
     } catch {
       state.backendHealth = "UNREACHABLE";
@@ -1265,7 +1276,11 @@
               };
             } else {
               const d = await resp.json();
-              reply = { text: d.reply || "No response received.", source: "ONLINE_AI" };
+              const isOpenKnowledge = d.model === "open-knowledge";
+              reply = {
+                text: d.reply || "No response received.",
+                source: isOpenKnowledge ? "LIVE_TOOL" : "ONLINE_AI"
+              };
               citations = d.citations || [];
             }
           } catch {
