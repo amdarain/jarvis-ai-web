@@ -1,4 +1,4 @@
-const CACHE_NAME = "jarvis-ai-pwa-v2";
+const CACHE_NAME = "jarvis-ai-pwa-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -35,12 +35,9 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Never cache external API calls
-  if (url.origin !== self.location.origin) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML/JS/CSS so upgrades appear immediately when online, cache fallback offline
+  // Network-first so Liquid Glass updates appear immediately; offline falls back to cache
   event.respondWith(
     fetch(req)
       .then((resp) => {

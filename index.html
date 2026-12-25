@@ -3,213 +3,261 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
-  <meta name="theme-color" content="#020A14" />
-  <meta name="description" content="JARVIS AI — Hands-free 'Hey Jarvis' mobile holographic assistant with voice commands, offline tools, weather, Wikipedia, currency converter, timers, notes, reminders, and secure HTTPS AI backend." />
+  <meta name="theme-color" content="#07111F" />
+  <meta name="description" content="JARVIS AI — iPhone Liquid Glass inspired holographic assistant with hands-free Hey Jarvis voice, offline tools, weather, currency, Wikipedia, notes, reminders, and optional HTTPS AI backend." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JARVIS AI" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>JARVIS AI — Hands-Free Holographic Assistant</title>
+  <title>JARVIS AI</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Subtle ambient liquid glass background blobs (calm, not overdone) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
   <div class="app-shell">
-    <!-- Top HUD Header -->
-    <header class="hud-header">
-      <div class="brand-group">
-        <h1>J.A.R.V.I.S.</h1>
-        <span id="hudSubLabel" class="hud-sub">INITIALIZING SYSTEMS</span>
+    <!-- Clean iOS-style Top Navigation Bar -->
+    <header class="top-bar glass-surface">
+      <div class="top-left">
+        <button id="btnBack" class="circle-icon-btn pressable hidden" type="button" aria-label="Go back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 6.4 9.8 12l5.6 5.6-1.4 1.4L7 12l7-7 1.4 1.4z"/></svg>
+        </button>
+        <div id="homeBrand" class="brand-dot-wrap">
+          <span id="liveStatusDot" class="live-dot online"></span>
+          <span id="liveStatusLabel" class="brand-sub">Ready</span>
+        </div>
       </div>
-      <div class="status-group">
-        <span id="micBadge" class="status-pill status-error hidden">
-          <span class="dot"></span><span>MIC ON</span>
-        </span>
-        <span id="networkBadge" class="status-pill status-offline">
-          <span class="dot"></span><span id="networkBadgeText">CHECKING</span>
-        </span>
+
+      <h1 id="topTitle" class="top-title">JARVIS</h1>
+
+      <div class="top-right">
+        <button id="btnMenu" class="circle-icon-btn pressable" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="popoverMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/></svg>
+        </button>
       </div>
     </header>
 
-    <!-- Main Scrollable Views -->
-    <main class="view-container">
-      <!-- REACTOR / HOME TAB -->
-      <section id="tab-home" class="tab-view active" aria-label="Reactor Assistant">
-        <div id="installBanner" class="glass-card install-banner hidden">
-          <div class="install-copy">
-            <strong>Install JARVIS on your Mobile</strong>
-            <span id="installHint">Add to Home Screen for full-screen &amp; offline use.</span>
-          </div>
-          <button id="btnInstallApp" class="btn-primary btn-sm" type="button">INSTALL</button>
-        </div>
+    <!-- Top-Right Animated Liquid Glass Popover Menu (3-Dot Menu) -->
+    <div id="menuBackdrop" class="menu-backdrop hidden"></div>
+    <nav id="popoverMenu" class="popover-menu glass-popover hidden" aria-label="Quick menu">
+      <button class="menu-item pressable" type="button" data-menu="wake">
+        <span class="menu-ico">🎙</span>
+        <span class="menu-label">Hey Jarvis Mode</span>
+        <span id="menuWakeState" class="menu-badge">Off</span>
+      </button>
+      <div class="menu-divider"></div>
+      <button class="menu-item pressable" type="button" data-menu="settings">
+        <span class="menu-ico">⚙️</span>
+        <span class="menu-label">Settings</span>
+        <span class="menu-chevron">›</span>
+      </button>
+      <button class="menu-item pressable" type="button" data-menu="history">
+        <span class="menu-ico">💬</span>
+        <span class="menu-label">Conversation Log</span>
+        <span class="menu-chevron">›</span>
+      </button>
+      <button class="menu-item pressable" type="button" data-menu="workspace">
+        <span class="menu-ico">📝</span>
+        <span class="menu-label">Notes &amp; Reminders</span>
+        <span class="menu-chevron">›</span>
+      </button>
+      <div class="menu-divider"></div>
+      <button id="menuInstallItem" class="menu-item pressable" type="button" data-menu="install">
+        <span class="menu-ico">📲</span>
+        <span class="menu-label">Install on Mobile</span>
+      </button>
+      <button class="menu-item pressable danger" type="button" data-menu="clearChat">
+        <span class="menu-ico">🗑</span>
+        <span class="menu-label">Clear Chat View</span>
+      </button>
+    </nav>
 
-        <!-- Hands-free Wake Word & Timer Row -->
-        <div class="hud-control-row">
-          <button id="btnWakeToggle" class="wake-toggle-btn" type="button" aria-pressed="false">
-            <span class="wake-dot"></span>
-            <span id="wakeToggleLabel">HEY JARVIS: OFF</span>
+    <!-- Live compact toast / timer bar -->
+    <div id="hudNoticeRow" class="notice-row">
+      <div id="timerPill" class="float-pill hidden">
+        <span class="pill-dot cyan"></span>
+        <span id="timerPillText">00:00</span>
+        <button id="btnCancelTimer" class="pill-x pressable" type="button" aria-label="Cancel timer">✕</button>
+      </div>
+      <div id="toastBanner" class="float-pill toast hidden" role="status">
+        <span id="toastText"></span>
+        <button id="btnDismissToast" class="pill-x pressable" type="button" aria-label="Dismiss">✕</button>
+      </div>
+    </div>
+
+    <!-- Main View Stack (Left/Right animated transitions) -->
+    <main class="view-stage">
+      <!-- 1. HOME / CHAT VIEW -->
+      <section id="view-home" class="page-view active" aria-label="Assistant Chat">
+        <!-- Compact Liquid Glass AI Orb Header -->
+        <div class="orb-hero">
+          <button id="reactorButton" class="orb-btn pressable" type="button" aria-label="Tap to speak to JARVIS">
+            <canvas id="reactorCanvas" width="240" height="240"></canvas>
           </button>
-          <div id="timerPill" class="status-pill status-cyan hidden">
-            <span class="dot"></span>
-            <span id="timerPillText">00:00</span>
-            <button id="btnCancelTimer" class="timer-x" type="button" aria-label="Cancel timer">✕</button>
+          <div class="orb-meta">
+            <div class="orb-state-row">
+              <span id="reactorStateText" class="orb-state-text">Tap orb to speak</span>
+              <span id="micDot" class="mic-live-chip hidden">MIC</span>
+            </div>
+            <button id="btnWakeToggle" class="mini-glass-toggle pressable" type="button" aria-pressed="false">
+              <span class="toggle-dot"></span>
+              <span id="wakeToggleLabel">Hey Jarvis: Off</span>
+            </button>
           </div>
         </div>
 
-        <div class="reactor-stage">
-          <button id="reactorButton" class="reactor-button" type="button" aria-label="Activate JARVIS voice input">
-            <canvas id="reactorCanvas" width="320" height="320"></canvas>
-            <div class="reactor-center-label">
-              <svg id="reactorMicIcon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
-              </svg>
-              <span id="reactorStateText">TAP TO SPEAK</span>
-            </div>
-          </button>
-          <canvas id="waveCanvas" class="wave-canvas" width="320" height="36" aria-hidden="true"></canvas>
-          <p id="partialTranscript" class="partial-transcript hidden"></p>
+        <canvas id="waveCanvas" class="wave-canvas hidden" width="320" height="28" aria-hidden="true"></canvas>
+        <p id="partialTranscript" class="partial-line hidden"></p>
+
+        <!-- Real Bubble Conversation Thread -->
+        <div id="chatThread" class="chat-thread" aria-live="polite">
+          <!-- Bubbles populated by app.js -->
         </div>
 
-        <div id="statusBanner" class="glass-card status-banner hidden" role="status">
-          <span id="statusBannerText"></span>
-          <button id="btnDismissStatus" class="icon-btn" type="button" aria-label="Dismiss message">✕</button>
+        <!-- Subtle Compact Quick Chips -->
+        <div class="quick-strip" role="group" aria-label="Quick actions">
+          <button class="q-chip pressable" type="button" data-cmd="Weather in Bahrain">Weather</button>
+          <button class="q-chip pressable" type="button" data-cmd="100 USD to BHD">USD→BHD</button>
+          <button class="q-chip pressable" type="button" data-cmd="Set a timer for 1 minute">Timer 1m</button>
+          <button class="q-chip pressable" type="button" data-cmd="Tell me about Bahrain">Wiki</button>
+          <button class="q-chip pressable" type="button" data-cmd="What time is it?">Time</button>
+          <button class="q-chip pressable" type="button" data-cmd="Calculate 15% of 240">15% of 240</button>
+          <button class="q-chip pressable" type="button" data-cmd="Battery status">Battery</button>
+          <button class="q-chip pressable" type="button" data-cmd="Flip a coin">Coin</button>
+          <button class="q-chip pressable" type="button" data-cmd="Help">Help</button>
         </div>
 
-        <!-- Latest Response Card -->
-        <article class="glass-card response-card">
-          <div class="response-meta">
-            <span id="replySourceBadge" class="status-pill status-cyan">
-              <span class="dot"></span><span id="replySourceText">SYSTEM READY</span>
-            </span>
-            <div class="response-actions">
-              <button id="btnReplaySpeech" class="icon-btn" type="button" title="Speak reply" aria-label="Speak reply">🔊</button>
-              <button id="btnStopSpeech" class="icon-btn hidden" type="button" title="Stop speaking" aria-label="Stop speaking">■</button>
-            </div>
-          </div>
-          <p id="replyText" class="reply-text">
-            Tap “HEY JARVIS: OFF” above once to enable hands-free wake word mode while JARVIS is open, or tap the Arc Reactor to speak. Works with time, date, calculator, weather, currency, Wikipedia, timers, notes, reminders, battery &amp; quick web apps!
-          </p>
-          <div id="citationsContainer" class="citations-list"></div>
-          <a id="browserSearchLink" class="btn-outline full-width hidden" target="_blank" rel="noopener noreferrer">
-            Open in browser ↗
-          </a>
-        </article>
-
-        <!-- Quick Command Chips -->
-        <div class="chip-strip" role="group" aria-label="Quick commands">
-          <button class="cmd-chip" type="button" data-cmd="Weather in Bahrain">Weather</button>
-          <button class="cmd-chip" type="button" data-cmd="100 USD to BHD">100 USD→BHD</button>
-          <button class="cmd-chip" type="button" data-cmd="Set a timer for 1 minute">Timer 1m</button>
-          <button class="cmd-chip" type="button" data-cmd="Tell me about Bahrain">Wiki Bahrain</button>
-          <button class="cmd-chip" type="button" data-cmd="What time is it?">Time</button>
-          <button class="cmd-chip" type="button" data-cmd="Calculate 15% of 240">15% of 240</button>
-          <button class="cmd-chip" type="button" data-cmd="Battery status">Battery</button>
-          <button class="cmd-chip" type="button" data-cmd="Flip a coin">Coin Flip</button>
-          <button class="cmd-chip" type="button" data-cmd="Tell me a joke">Joke</button>
-          <button class="cmd-chip" type="button" data-cmd="Show notes">Notes</button>
-          <button class="cmd-chip" type="button" data-cmd="Help">All Commands</button>
-        </div>
-
-        <!-- Hidden real camera capture input for "open camera" command -->
         <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
       </section>
 
-      <!-- HISTORY TAB -->
-      <section id="tab-history" class="tab-view" aria-label="Conversation History">
-        <div class="section-top">
-          <div>
-            <h2>CONVERSATION LOG</h2>
-            <span id="historyCount" class="hud-sub">0 locally stored message(s)</span>
-          </div>
-          <button id="btnClearHistoryTop" class="btn-danger-outline btn-sm" type="button">CLEAR</button>
-        </div>
-        <div id="privacyNotice" class="glass-card warning-card hidden">
-          Privacy mode active: new conversations are not being saved locally.
-        </div>
-        <input id="historySearch" class="holo-input" type="search" placeholder="Search local history..." autocomplete="off" />
-        <div id="historyList" class="card-stack"></div>
-      </section>
-
-      <!-- WORKSPACE TAB (NOTES & REMINDERS) -->
-      <section id="tab-workspace" class="tab-view" aria-label="Local Workspace">
-        <div class="section-top">
-          <div>
-            <h2>LOCAL WORKSPACE</h2>
-            <span class="hud-sub">Saved offline on this device</span>
-          </div>
-        </div>
-        <div class="segmented-tabs">
-          <button id="subtabNotes" class="seg-btn active" type="button">NOTES (<span id="notesCount">0</span>)</button>
-          <button id="subtabReminders" class="seg-btn" type="button">REMINDERS (<span id="remindersCount">0</span>)</button>
+      <!-- 2. WORKSPACE VIEW (Notes & Reminders) -->
+      <section id="view-workspace" class="page-view" aria-label="Notes and Reminders">
+        <div class="seg-control glass-surface">
+          <button id="subtabNotes" class="seg-btn active pressable" type="button">Notes <span id="notesCount" class="seg-count">0</span></button>
+          <button id="subtabReminders" class="seg-btn pressable" type="button">Reminders <span id="remindersCount" class="seg-count">0</span></button>
         </div>
 
-        <!-- Notes Panel -->
-        <div id="panelNotes" class="card-stack">
-          <form id="noteForm" class="glass-card stack-form">
-            <input id="noteTitleInput" class="holo-input" type="text" placeholder="Note title (optional)" maxlength="80" />
-            <textarea id="noteContentInput" class="holo-input" rows="2" placeholder="Write an offline note..." required></textarea>
-            <button class="btn-primary full-width" type="submit">SAVE NOTE</button>
-          </form>
-          <div id="notesList" class="card-stack"></div>
-        </div>
-
-        <!-- Reminders Panel -->
-        <div id="panelReminders" class="card-stack hidden">
-          <form id="reminderForm" class="glass-card stack-form">
-            <input id="reminderTitleInput" class="holo-input" type="text" placeholder="What should JARVIS remind you?" required maxlength="140" />
-            <div class="preset-row" role="group" aria-label="Reminder time presets">
-              <button type="button" class="preset-chip" data-mins="0">None</button>
-              <button type="button" class="preset-chip" data-mins="1">+1m</button>
-              <button type="button" class="preset-chip" data-mins="5">+5m</button>
-              <button type="button" class="preset-chip active" data-mins="15">+15m</button>
-              <button type="button" class="preset-chip" data-mins="60">+1h</button>
-              <button type="button" class="preset-chip" data-mins="1440">+1d</button>
+        <div id="panelNotes" class="stack-gap">
+          <form id="noteForm" class="glass-card compact-form">
+            <input id="noteTitleInput" class="ios-input" type="text" placeholder="Title" maxlength="80" />
+            <textarea id="noteContentInput" class="ios-input" rows="2" placeholder="Write a note..." required></textarea>
+            <div class="form-foot">
+              <span class="tiny-hint">Saved offline on device</span>
+              <button class="ios-btn-primary pressable" type="submit">Save</button>
             </div>
-            <button class="btn-primary full-width" type="submit">ADD REMINDER</button>
           </form>
-          <div id="remindersList" class="card-stack"></div>
+          <div id="notesList" class="stack-gap"></div>
+        </div>
+
+        <div id="panelReminders" class="stack-gap hidden">
+          <form id="reminderForm" class="glass-card compact-form">
+            <input id="reminderTitleInput" class="ios-input" type="text" placeholder="Remind me to..." required maxlength="140" />
+            <div class="preset-strip">
+              <button type="button" class="p-chip pressable" data-mins="0">None</button>
+              <button type="button" class="p-chip pressable" data-mins="1">+1m</button>
+              <button type="button" class="p-chip pressable" data-mins="5">+5m</button>
+              <button type="button" class="p-chip active pressable" data-mins="15">+15m</button>
+              <button type="button" class="p-chip pressable" data-mins="60">+1h</button>
+              <button type="button" class="p-chip pressable" data-mins="1440">+1d</button>
+            </div>
+            <div class="form-foot">
+              <span class="tiny-hint">Local alert + chime</span>
+              <button class="ios-btn-primary pressable" type="submit">Add</button>
+            </div>
+          </form>
+          <div id="remindersList" class="stack-gap"></div>
         </div>
       </section>
 
-      <!-- SETTINGS TAB -->
-      <section id="tab-settings" class="tab-view" aria-label="Settings">
-        <div class="section-top">
-          <div>
-            <h2>SYSTEM SETTINGS</h2>
-            <span class="hud-sub">Wake Word, Voice, Privacy &amp; Backend</span>
-          </div>
+      <!-- 3. HISTORY VIEW -->
+      <section id="view-history" class="page-view" aria-label="Conversation History">
+        <div class="toolbar-row">
+          <input id="historySearch" class="ios-input search-input" type="search" placeholder="Search messages..." autocomplete="off" />
+          <button id="btnClearHistoryTop" class="ios-btn-ghost danger pressable" type="button">Clear</button>
+        </div>
+        <div id="privacyNotice" class="glass-card warn-strip hidden">
+          Privacy mode is on — new messages aren't being saved.
+        </div>
+        <p id="historyCount" class="group-caption">0 messages</p>
+        <div id="historyList" class="stack-gap"></div>
+      </section>
+
+      <!-- 4. SETTINGS ROOT (iPhone Grouped Inset Topics) -->
+      <section id="view-settings" class="page-view" aria-label="Settings">
+        <p class="group-caption">ASSISTANT</p>
+        <div class="glass-group">
+          <button class="group-row pressable" type="button" data-subpage="settings-voice">
+            <span class="row-ico blue">🗣</span>
+            <div class="row-text">
+              <strong>Voice &amp; Language</strong>
+              <span id="summaryVoice">English (US) · Auto-speak</span>
+            </div>
+            <span class="row-chevron">›</span>
+          </button>
+          <div class="row-divider"></div>
+          <button class="group-row pressable" type="button" data-subpage="settings-wake">
+            <span class="row-ico green">🎙</span>
+            <div class="row-text">
+              <strong>Hands-Free “Hey Jarvis”</strong>
+              <span id="summaryWake">Off</span>
+            </div>
+            <span class="row-chevron">›</span>
+          </button>
         </div>
 
-        <!-- Hands-Free Wake Word -->
-        <div class="glass-card settings-card">
-          <h3>HANDS-FREE “HEY JARVIS” MODE</h3>
-          <p class="muted-copy">
-            While JARVIS is open on screen, saying <strong>“Hey Jarvis”</strong>, <strong>“OK Jarvis”</strong>, or <strong>“Jarvis”</strong> wakes it automatically without pressing any button (keeps screen awake via Wake Lock).
-          </p>
-          <p class="muted-copy" style="color:var(--offline)">
-            Note: Mobile browsers block web apps from listening when the phone is locked or closed — only OS assistants (“Hey Google” / “Siri”) have locked-screen access. Keep JARVIS open for hands-free listening.
-          </p>
-          <label class="switch-row">
-            <span>Hands-free wake word listener</span>
-            <input id="wakeModeSettingsToggle" type="checkbox" />
-          </label>
-          <label class="switch-row">
-            <span>Keep screen awake while active</span>
-            <input id="wakeLockToggle" type="checkbox" checked />
-          </label>
+        <p class="group-caption">INTELLIGENCE &amp; CONNECTION</p>
+        <div class="glass-group">
+          <button class="group-row pressable" type="button" data-subpage="settings-backend">
+            <span class="row-ico cyan">☁️</span>
+            <div class="row-text">
+              <strong>Online AI Backend</strong>
+              <span id="summaryBackend">Not connected</span>
+            </div>
+            <span class="row-chevron">›</span>
+          </button>
         </div>
 
-        <!-- Language & Voice -->
-        <div class="glass-card settings-card">
-          <h3>LANGUAGE &amp; VOICE</h3>
-          <label class="field-label" for="langSelect">Recognition &amp; Speech Language</label>
-          <select id="langSelect" class="holo-input">
+        <p class="group-caption">PRIVACY &amp; DEVICE</p>
+        <div class="glass-group">
+          <button class="group-row pressable" type="button" data-subpage="settings-privacy">
+            <span class="row-ico slate">🔒</span>
+            <div class="row-text">
+              <strong>Permissions &amp; Privacy</strong>
+              <span id="summaryPrivacy">History on</span>
+            </div>
+            <span class="row-chevron">›</span>
+          </button>
+          <div class="row-divider"></div>
+          <button class="group-row pressable" type="button" data-subpage="settings-device">
+            <span class="row-ico indigo">📱</span>
+            <div class="row-text">
+              <strong>Device &amp; Capabilities</strong>
+              <span>Browser &amp; PWA status</span>
+            </div>
+            <span class="row-chevron">›</span>
+          </button>
+        </div>
+        <p class="group-foot">JARVIS AI · Liquid Glass Edition · Zero API keys stored in app.</p>
+      </section>
+
+      <!-- 4a. SETTINGS SUB-PAGE: Voice & Language -->
+      <section id="view-settings-voice" class="page-view" aria-label="Voice and Language">
+        <p class="group-caption">LANGUAGE &amp; VOICE</p>
+        <div class="glass-group padded-group">
+          <label class="field-label" for="langSelect">Language</label>
+          <select id="langSelect" class="ios-input">
             <option value="en-US">English (US)</option>
             <option value="en-GB">English (UK)</option>
             <option value="ur-PK">اردو (Urdu)</option>
-            <option value="ar-BH">العربية (Arabic / Bahrain)</option>
+            <option value="ar-BH">العربية (Arabic)</option>
             <option value="hi-IN">हिन्दी (Hindi)</option>
             <option value="es-ES">Español</option>
             <option value="fr-FR">Français</option>
@@ -217,121 +265,148 @@
           </select>
 
           <label class="field-label" for="voiceSelect">Installed Voice</label>
-          <select id="voiceSelect" class="holo-input">
-            <option value="">System Default Voice</option>
+          <select id="voiceSelect" class="ios-input">
+            <option value="">System Default</option>
           </select>
 
-          <label class="field-label" for="rateSlider">Speech Rate: <span id="rateValue">1.00×</span></label>
-          <input id="rateSlider" class="holo-slider" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
+          <label class="field-label" for="rateSlider">Speed <span id="rateValue" class="val-right">1.00×</span></label>
+          <input id="rateSlider" class="ios-slider" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
 
-          <label class="field-label" for="pitchSlider">Voice Pitch: <span id="pitchValue">0.95×</span></label>
-          <input id="pitchSlider" class="holo-slider" type="range" min="0.6" max="1.5" step="0.05" value="0.95" />
+          <label class="field-label" for="pitchSlider">Pitch <span id="pitchValue" class="val-right">0.95×</span></label>
+          <input id="pitchSlider" class="ios-slider" type="range" min="0.6" max="1.5" step="0.05" value="0.95" />
 
-          <label class="switch-row">
+          <label class="ios-switch-row">
             <span>Auto-speak replies</span>
-            <input id="autoSpeakToggle" type="checkbox" checked />
+            <input id="autoSpeakToggle" type="checkbox" class="ios-switch" checked />
           </label>
-          <button id="btnTestVoice" class="btn-outline full-width" type="button">TEST VOICE</button>
+          <button id="btnTestVoice" class="ios-btn-outline full-w pressable" type="button">Test Voice</button>
         </div>
+      </section>
 
-        <!-- Secure Online AI Backend -->
-        <div class="glass-card settings-card">
-          <div class="card-head-row">
-            <h3>ONLINE AI &amp; SECURE BACKEND</h3>
-            <span id="backendStatusPill" class="status-pill status-offline">
-              <span class="dot"></span><span id="backendStatusText">NOT SET</span>
-            </span>
+      <!-- 4b. SETTINGS SUB-PAGE: Hands-Free Wake Word -->
+      <section id="view-settings-wake" class="page-view" aria-label="Hands-Free Wake Word">
+        <p class="group-caption">WAKE WORD</p>
+        <div class="glass-group padded-group">
+          <label class="ios-switch-row">
+            <span>Listen for “Hey Jarvis”</span>
+            <input id="wakeModeSettingsToggle" type="checkbox" class="ios-switch" />
+          </label>
+          <div class="row-divider inner-div"></div>
+          <label class="ios-switch-row">
+            <span>Keep screen awake</span>
+            <input id="wakeLockToggle" type="checkbox" class="ios-switch" checked />
+          </label>
+        </div>
+        <p class="group-foot">
+          Works hands-free while JARVIS is open on screen. Mobile browsers block web apps from listening when the phone is locked or closed — only OS assistants (“Hey Google” / “Siri”) have locked-screen access.
+        </p>
+      </section>
+
+      <!-- 4c. SETTINGS SUB-PAGE: Online AI Backend -->
+      <section id="view-settings-backend" class="page-view" aria-label="Online AI Backend">
+        <p class="group-caption">SECURE PROXY CONNECTION</p>
+        <div class="glass-group padded-group">
+          <div class="inline-between">
+            <span class="field-label" style="margin:0">Status</span>
+            <span id="backendStatusPill" class="mini-status offline">Not connected</span>
           </div>
-          <p id="backendStatusDetail" class="muted-copy">
-            No API keys are embedded inside this app. Weather, Wikipedia, and currency conversion work right now without any backend. Add your HTTPS proxy URL for full GPT/Gemini conversational AI and web search.
-          </p>
-          <label class="switch-row">
-            <span>Enable online mode</span>
-            <input id="onlineModeToggle" type="checkbox" checked />
+          <p id="backendStatusDetail" class="tiny-hint">Weather, Wikipedia &amp; currency work without any backend.</p>
+          <div class="row-divider inner-div"></div>
+          <label class="ios-switch-row">
+            <span>Online tools &amp; AI</span>
+            <input id="onlineModeToggle" type="checkbox" checked class="ios-switch" />
           </label>
           <label class="field-label" for="backendUrlInput">HTTPS Backend URL</label>
-          <input id="backendUrlInput" class="holo-input" type="url" placeholder="https://your-jarvis-proxy.example.com" autocomplete="url" />
-          <label class="field-label" for="backendTokenInput">Optional Session Token</label>
-          <input id="backendTokenInput" class="holo-input" type="password" placeholder="Stored only in this device's browser" autocomplete="off" />
-          <div class="btn-row">
-            <button id="btnSaveBackend" class="btn-primary flex-1" type="button">SAVE &amp; TEST</button>
-            <button id="btnClearToken" class="btn-danger-outline" type="button">CLEAR TOKEN</button>
+          <input id="backendUrlInput" class="ios-input" type="url" placeholder="https://your-proxy.example.com" autocomplete="url" />
+          <label class="field-label" for="backendTokenInput">Session Token (optional)</label>
+          <input id="backendTokenInput" class="ios-input" type="password" placeholder="Stored only on this device" autocomplete="off" />
+          <div class="btn-pair">
+            <button id="btnSaveBackend" class="ios-btn-primary flex-1 pressable" type="button">Save &amp; Test</button>
+            <button id="btnClearToken" class="ios-btn-ghost danger pressable" type="button">Clear Token</button>
+          </div>
+        </div>
+        <p class="group-foot">Zero AI API keys are stored inside the app. Only connect an HTTPS proxy you trust.</p>
+      </section>
+
+      <!-- 4d. SETTINGS SUB-PAGE: Permissions & Privacy -->
+      <section id="view-settings-privacy" class="page-view" aria-label="Permissions and Privacy">
+        <p class="group-caption">PERMISSIONS</p>
+        <div class="glass-group padded-group">
+          <div class="inline-between">
+            <span class="row-single-label">Notifications (Reminders &amp; Timers)</span>
+            <button id="btnRequestNotif" class="ios-btn-outline btn-xs pressable" type="button">Enable</button>
+          </div>
+          <div class="row-divider inner-div"></div>
+          <div class="inline-between">
+            <span class="row-single-label">Install on Home Screen</span>
+            <button id="btnInstallSettings" class="ios-btn-outline btn-xs pressable" type="button">Install</button>
           </div>
         </div>
 
-        <!-- Permissions & Privacy -->
-        <div class="glass-card settings-card">
-          <h3>PERMISSIONS &amp; PRIVACY</h3>
-          <div class="perm-row">
-            <span>Notifications (Reminders/Timers)</span>
-            <button id="btnRequestNotif" class="btn-outline btn-sm" type="button">ENABLE</button>
-          </div>
-          <div class="perm-row">
-            <span>Install as Mobile App (PWA)</span>
-            <button id="btnInstallSettings" class="btn-outline btn-sm" type="button">INSTALL</button>
-          </div>
-          <label class="switch-row">
-            <span>Save conversation history locally</span>
-            <input id="saveHistoryToggle" type="checkbox" checked />
+        <p class="group-caption">LOCAL DATA</p>
+        <div class="glass-group padded-group">
+          <label class="ios-switch-row">
+            <span>Save conversation history</span>
+            <input id="saveHistoryToggle" type="checkbox" class="ios-switch" checked />
           </label>
-          <div class="btn-row">
-            <button id="btnWipeHistory" class="btn-danger-outline flex-1" type="button">WIPE HISTORY</button>
-            <button id="btnWipeWorkspace" class="btn-danger-outline flex-1" type="button">WIPE NOTES</button>
+          <div class="btn-pair">
+            <button id="btnWipeHistory" class="ios-btn-outline danger flex-1 pressable" type="button">Wipe History</button>
+            <button id="btnWipeWorkspace" class="ios-btn-outline danger flex-1 pressable" type="button">Wipe Notes</button>
           </div>
         </div>
+      </section>
 
-        <!-- Device Capability Check -->
-        <div class="glass-card settings-card">
-          <h3>DEVICE &amp; BROWSER CAPABILITIES</h3>
-          <p id="deviceInfoText" class="mono-copy">Scanning device capabilities...</p>
+      <!-- 4e. SETTINGS SUB-PAGE: Device Info -->
+      <section id="view-settings-device" class="page-view" aria-label="Device Capabilities">
+        <p class="group-caption">SYSTEM DIAGNOSTICS</p>
+        <div class="glass-group padded-group">
+          <p id="deviceInfoText" class="mono-diag">Scanning...</p>
         </div>
       </section>
     </main>
 
-    <!-- Command Input Bar (Visible on Reactor tab) -->
-    <form id="commandForm" class="command-bar">
+    <!-- Floating Liquid Glass Composer (only on Home) -->
+    <form id="commandForm" class="composer-bar glass-surface">
       <input
         id="commandInput"
-        class="holo-input command-input"
+        class="composer-input"
         type="text"
-        placeholder="Say 'Hey Jarvis' or type..."
+        placeholder="Ask JARVIS..."
         autocomplete="off"
         enterkeyhint="send"
       />
-      <button id="btnSendOrMic" class="action-fab" type="submit" aria-label="Send command or start voice input">
+      <button id="btnSendOrMic" class="composer-fab pressable" type="submit" aria-label="Voice or send">
         <svg id="actionFabIcon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
         </svg>
       </button>
     </form>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav" aria-label="Primary navigation">
-      <button class="nav-btn active" type="button" data-tab="home">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
-        <span>REACTOR</span>
-      </button>
-      <button class="nav-btn" type="button" data-tab="history">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
-        <span>HISTORY</span>
-      </button>
-      <button class="nav-btn" type="button" data-tab="workspace">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5a2 2 0 0 0-2-2zm-2 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-        <span>WORKSPACE</span>
-      </button>
-      <button class="nav-btn" type="button" data-tab="settings">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.04 7.04 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.04 7.04 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.43 7.43 0 0 0-.05.94 7.43 7.43 0 0 0 .05.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
-        <span>SETTINGS</span>
-      </button>
-    </nav>
+    <!-- Floating iOS Liquid Glass Dock (3 crisp primary tabs; Settings lives in top-right ⋮ menu) -->
+    <div id="dockWrap" class="dock-wrap">
+      <nav class="glass-dock" aria-label="Main navigation">
+        <button class="dock-btn active pressable" type="button" data-tab="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>
+          <span>Assistant</span>
+        </button>
+        <button class="dock-btn pressable" type="button" data-tab="workspace">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-2 11H8v-1.6h8V15zm0-3.2H8v-1.6h8v1.6zm0-3.2H8V7h8v1.6z"/></svg>
+          <span>Workspace</span>
+        </button>
+        <button class="dock-btn pressable" type="button" data-tab="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4a8 8 0 1 0 7.45 10.9l-1.5-.6A6.4 6.4 0 1 1 12 5.6V8l3.6-3.2L12 1.6V4zm-.8 4v4.6l3.4 2 .8-1.3-2.7-1.6V8h-1.5z"/></svg>
+          <span>History</span>
+        </button>
+      </nav>
+    </div>
   </div>
 
-  <!-- iOS / Manual Install Modal -->
+  <!-- Install Guide Modal -->
   <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
-    <div class="glass-card modal-card">
-      <h3 id="installModalTitle">Install JARVIS AI on Mobile</h3>
-      <p id="installModalBody" class="muted-copy"></p>
-      <button id="btnCloseInstallModal" class="btn-primary full-width" type="button">GOT IT</button>
+    <div class="glass-popover modal-sheet">
+      <h3 id="installModalTitle">Install JARVIS AI</h3>
+      <p id="installModalBody" class="tiny-hint" style="font-size:0.86rem;line-height:1.5"></p>
+      <button id="btnCloseInstallModal" class="ios-btn-primary full-w pressable" type="button">Done</button>
     </div>
   </div>
 
