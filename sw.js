@@ -1,4 +1,4 @@
-const CACHE_NAME = "jarvis-ai-pwa-v1";
+const CACHE_NAME = "jarvis-ai-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -40,28 +40,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Network-first for HTML/JS/CSS so upgrades appear immediately when online, cache fallback offline
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) {
-        // Refresh cache in background for updates
-        fetch(req)
-          .then((resp) => {
-            if (resp && resp.ok) {
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, resp.clone()));
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
-      return fetch(req)
-        .then((resp) => {
-          if (resp && resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match("./index.html"));
-    })
+    fetch(req)
+      .then((resp) => {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
   );
 });

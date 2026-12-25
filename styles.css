@@ -162,6 +162,66 @@ body {
   color: var(--text-sec);
 }
 
+/* Hands-free Wake Word & Timer Row */
+.hud-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wake-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--text-sec);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wake-toggle-btn .wake-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.wake-toggle-btn.active {
+  border-color: var(--cyan);
+  background: rgba(0, 216, 255, 0.16);
+  color: var(--cyan);
+  box-shadow: 0 0 18px rgba(0, 216, 255, 0.28);
+}
+
+.wake-toggle-btn.active .wake-dot {
+  background: var(--online);
+  box-shadow: 0 0 8px var(--online);
+  animation: wakePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes wakePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.timer-x {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 0.72rem;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
 /* Arc Reactor Stage */
 .reactor-stage {
   display: flex;

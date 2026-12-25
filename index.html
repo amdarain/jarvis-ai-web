@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
   <meta name="theme-color" content="#020A14" />
-  <meta name="description" content="JARVIS AI — Mobile holographic voice assistant with offline tools, calculator, notes, reminders, local history, and secure HTTPS backend AI." />
+  <meta name="description" content="JARVIS AI — Hands-free 'Hey Jarvis' mobile holographic assistant with voice commands, offline tools, weather, Wikipedia, currency converter, timers, notes, reminders, and secure HTTPS AI backend." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JARVIS AI" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>JARVIS AI — Holographic Assistant</title>
+  <title>JARVIS AI — Hands-Free Holographic Assistant</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -45,6 +45,19 @@
           <button id="btnInstallApp" class="btn-primary btn-sm" type="button">INSTALL</button>
         </div>
 
+        <!-- Hands-free Wake Word & Timer Row -->
+        <div class="hud-control-row">
+          <button id="btnWakeToggle" class="wake-toggle-btn" type="button" aria-pressed="false">
+            <span class="wake-dot"></span>
+            <span id="wakeToggleLabel">HEY JARVIS: OFF</span>
+          </button>
+          <div id="timerPill" class="status-pill status-cyan hidden">
+            <span class="dot"></span>
+            <span id="timerPillText">00:00</span>
+            <button id="btnCancelTimer" class="timer-x" type="button" aria-label="Cancel timer">✕</button>
+          </div>
+        </div>
+
         <div class="reactor-stage">
           <button id="reactorButton" class="reactor-button" type="button" aria-label="Activate JARVIS voice input">
             <canvas id="reactorCanvas" width="320" height="320"></canvas>
@@ -76,24 +89,27 @@
             </div>
           </div>
           <p id="replyText" class="reply-text">
-            Tap the Arc Reactor to speak, or type a command below. Offline tools (time, date, calculator, unit converter, notes, reminders, battery &amp; quick web apps) work immediately without internet.
+            Tap “HEY JARVIS: OFF” above once to enable hands-free wake word mode while JARVIS is open, or tap the Arc Reactor to speak. Works with time, date, calculator, weather, currency, Wikipedia, timers, notes, reminders, battery &amp; quick web apps!
           </p>
           <div id="citationsContainer" class="citations-list"></div>
           <a id="browserSearchLink" class="btn-outline full-width hidden" target="_blank" rel="noopener noreferrer">
-            Open search in browser ↗
+            Open in browser ↗
           </a>
         </article>
 
         <!-- Quick Command Chips -->
         <div class="chip-strip" role="group" aria-label="Quick commands">
+          <button class="cmd-chip" type="button" data-cmd="Weather in Bahrain">Weather</button>
+          <button class="cmd-chip" type="button" data-cmd="100 USD to BHD">100 USD→BHD</button>
+          <button class="cmd-chip" type="button" data-cmd="Set a timer for 1 minute">Timer 1m</button>
+          <button class="cmd-chip" type="button" data-cmd="Tell me about Bahrain">Wiki Bahrain</button>
           <button class="cmd-chip" type="button" data-cmd="What time is it?">Time</button>
-          <button class="cmd-chip" type="button" data-cmd="What's the date?">Date</button>
-          <button class="cmd-chip" type="button" data-cmd="Calculate 42 * 18">Calc 42×18</button>
+          <button class="cmd-chip" type="button" data-cmd="Calculate 15% of 240">15% of 240</button>
           <button class="cmd-chip" type="button" data-cmd="Battery status">Battery</button>
+          <button class="cmd-chip" type="button" data-cmd="Flip a coin">Coin Flip</button>
+          <button class="cmd-chip" type="button" data-cmd="Tell me a joke">Joke</button>
           <button class="cmd-chip" type="button" data-cmd="Show notes">Notes</button>
-          <button class="cmd-chip" type="button" data-cmd="Show reminders">Reminders</button>
-          <button class="cmd-chip" type="button" data-cmd="Open YouTube">YouTube</button>
-          <button class="cmd-chip" type="button" data-cmd="Help">Help</button>
+          <button class="cmd-chip" type="button" data-cmd="Help">All Commands</button>
         </div>
 
         <!-- Hidden real camera capture input for "open camera" command -->
@@ -162,8 +178,27 @@
         <div class="section-top">
           <div>
             <h2>SYSTEM SETTINGS</h2>
-            <span class="hud-sub">Voice, Language, Privacy &amp; Backend</span>
+            <span class="hud-sub">Wake Word, Voice, Privacy &amp; Backend</span>
           </div>
+        </div>
+
+        <!-- Hands-Free Wake Word -->
+        <div class="glass-card settings-card">
+          <h3>HANDS-FREE “HEY JARVIS” MODE</h3>
+          <p class="muted-copy">
+            While JARVIS is open on screen, saying <strong>“Hey Jarvis”</strong>, <strong>“OK Jarvis”</strong>, or <strong>“Jarvis”</strong> wakes it automatically without pressing any button (keeps screen awake via Wake Lock).
+          </p>
+          <p class="muted-copy" style="color:var(--offline)">
+            Note: Mobile browsers block web apps from listening when the phone is locked or closed — only OS assistants (“Hey Google” / “Siri”) have locked-screen access. Keep JARVIS open for hands-free listening.
+          </p>
+          <label class="switch-row">
+            <span>Hands-free wake word listener</span>
+            <input id="wakeModeSettingsToggle" type="checkbox" />
+          </label>
+          <label class="switch-row">
+            <span>Keep screen awake while active</span>
+            <input id="wakeLockToggle" type="checkbox" checked />
+          </label>
         </div>
 
         <!-- Language & Voice -->
@@ -208,7 +243,7 @@
             </span>
           </div>
           <p id="backendStatusDetail" class="muted-copy">
-            No API keys are embedded inside this app. Connect your own HTTPS backend proxy for online AI and in-app web search.
+            No API keys are embedded inside this app. Weather, Wikipedia, and currency conversion work right now without any backend. Add your HTTPS proxy URL for full GPT/Gemini conversational AI and web search.
           </p>
           <label class="switch-row">
             <span>Enable online mode</span>
@@ -228,7 +263,7 @@
         <div class="glass-card settings-card">
           <h3>PERMISSIONS &amp; PRIVACY</h3>
           <div class="perm-row">
-            <span>Notifications (Reminders)</span>
+            <span>Notifications (Reminders/Timers)</span>
             <button id="btnRequestNotif" class="btn-outline btn-sm" type="button">ENABLE</button>
           </div>
           <div class="perm-row">
@@ -259,7 +294,7 @@
         id="commandInput"
         class="holo-input command-input"
         type="text"
-        placeholder="Type a command or question..."
+        placeholder="Say 'Hey Jarvis' or type..."
         autocomplete="off"
         enterkeyhint="send"
       />
