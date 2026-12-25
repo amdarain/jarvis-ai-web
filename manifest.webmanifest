@@ -1,0 +1,31 @@
+{
+  "name": "JARVIS AI",
+  "short_name": "JARVIS",
+  "description": "Iron Man inspired holographic AI assistant with voice commands, offline tools, notes, reminders, calculator, and secure backend AI.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#01060D",
+  "theme_color": "#020A14",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
